@@ -541,7 +541,7 @@ public class ApplicationLoader extends Application {
                 } else {
                     lastKnownNetworkType = StatsController.TYPE_WIFI;
                 }
-                lastKnownNetworkTypeTime = System.currentTimeMillis();
+                lastNetworkCheckTypeTime = System.currentTimeMillis();
                 return lastKnownNetworkType;
             }
             if (currentNetworkInfo.isRoaming()) {
@@ -557,7 +557,7 @@ public class ApplicationLoader extends Application {
         if (isConnectedOrConnectingToWiFi()) {
             return StatsController.TYPE_WIFI;
         } else if (isRoaming()) {
-            return StatsController.TYPE_MOBILE;
+            return StatsController.TYPE_ROAMING;
         } else {
             return StatsController.TYPE_MOBILE;
         }
@@ -599,7 +599,7 @@ public class ApplicationLoader extends Application {
 
             netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
 
-            if (netInfo != null && (netInfo.isConnectedOrConnecting() || netInfo.isAvailable())) {
+            if (netInfo != null && netInfo.isConnectedOrConnecting()) {
                 return true;
             } else {
                 netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
