@@ -301,6 +301,9 @@ public class ApplicationLoader extends Application {
             return;
         }
 
+        // Built-in auto proxy: keeps the app reachable in censored networks without any external VPN app.
+        BuiltinProxy.onAppCreate(this);
+
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();
 
@@ -538,7 +541,7 @@ public class ApplicationLoader extends Application {
                 } else {
                     lastKnownNetworkType = StatsController.TYPE_WIFI;
                 }
-                lastNetworkCheckTypeTime = System.currentTimeMillis();
+                lastKnownNetworkTypeTime = System.currentTimeMillis();
                 return lastKnownNetworkType;
             }
             if (currentNetworkInfo.isRoaming()) {
@@ -554,7 +557,7 @@ public class ApplicationLoader extends Application {
         if (isConnectedOrConnectingToWiFi()) {
             return StatsController.TYPE_WIFI;
         } else if (isRoaming()) {
-            return StatsController.TYPE_ROAMING;
+            return StatsController.TYPE_MOBILE;
         } else {
             return StatsController.TYPE_MOBILE;
         }
@@ -596,7 +599,7 @@ public class ApplicationLoader extends Application {
 
             netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
 
-            if (netInfo != null && netInfo.isConnectedOrConnecting()) {
+            if (netInfo != null && (netInfo.isConnectedOrConnecting() || netInfo.isAvailable())) {
                 return true;
             } else {
                 netInfo = connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
